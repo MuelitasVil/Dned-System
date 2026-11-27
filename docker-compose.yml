@@ -46,7 +46,7 @@ services:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - SECRET_KEY=${SECRET_KEY}
       - WORKSPACE_MANAGER_URL=${WORKSPACE_MANAGER_URL}
-      - MYSQL_USER_PASSWORD=${MYSQL_USER_PASSWORD}
+      - MYSQL_USER_PASSWORD=${MYSQL_PASSWORD}
       - MYSQL_ROOT=root
     volumes:
       # Sincronización en vivo para desarrollo (puedes quitarlo en producción pura)

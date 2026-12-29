@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, HTTPException, Body, Query
 from app.service.gam import gam_user_service as GamService
 from app.domain.dtos.gam import (
@@ -12,6 +14,7 @@ from app.domain.dtos.gam import (
 
 
 router = APIRouter(prefix="/gam-user", tags=["GAM-User"])
+logger = logging.getLogger(__name__)
 
 
 @router.get("/{email}", response_model=GamUserDto)
@@ -20,6 +23,7 @@ async def get_gam_user(email: str, quick: bool = Query(False)):
         dto = GamService.info_user(email, quick=quick)
         return dto
     except Exception as e:
+        logger.exception("Failed to retrieve GAM user information")
         raise HTTPException(status_code=500, detail=str(e))
 
 

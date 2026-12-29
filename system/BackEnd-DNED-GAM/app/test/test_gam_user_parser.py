@@ -1,5 +1,11 @@
+import json
+from types import SimpleNamespace
+
+import pytest
+
 from app.service.gam.utils.gam_user_utils import (
     parse_user_json,
+    info_user,
     _parse_groups,
     _parse_licenses,
     _matches,
@@ -11,6 +17,64 @@ from app.domain.dtos.gam import GamUserUpdateDto
 
 class TestParseUserJson:
     """Tests for parse_user_json function."""
+
+    def test_info_user_parses_command_output(self, monkeypatch):
+        sample = {
+            "primaryEmail": "user@domain.com",
+            "name": "Test User",
+            "languages": [{"languageCode": "es", "preference": "preferred"}],
+            "groups": ["group@domain.com"],
+            "licenses": ["101"],
+        }
+
+        def fake_run(command, **kwargs):
+            assert "user@domain.com" in command
+            assert "formatjson" in command
+            return SimpleNamespace(returncode=0, stdout=json.dumps(sample))
+
+        monkeypatch.setattr(
+            "app.service.gam.utils.gam_user_utils.subprocess.run", fake_run
+        )
+        dto = info_user("user@domain.com", quick=False)
+        assert dto.settings.full_name == "Test User"
+        assert dto.settings.languages == sample["languages"]
+        assert dto.groups[0].email == "group@domain.com"
+        assert dto.licenses[0].sku_id == "101"
+
+    @pytest.mark.parametrize("name, expected", [
+        ("Test User", "Test User"),
+        ({"fullName": "Test User"}, "Test User"),
+        (None, None),
+    ])
+    def test_parse_name_variants(self, name, expected):
+        dto = parse_user_json({"primaryEmail": "user@domain.com", "name": name})
+        assert dto.settings.full_name == expected
+        assert json.loads(dto.raw_output)["name"] == name
+
+    def test_parse_mixed_group_and_license_formats(self):
+        sample = {
+            "primaryEmail": "user@domain.com",
+            "name": "Test User",
+            "groups": ["group@domain.com", {"name": "Admins", "email": "admin@domain.com"}],
+            "licenses": ["101", {"skuId": "202", "skuName": "Workspace"}],
+        }
+        dto = parse_user_json(sample)
+        assert dto.groups[0].name == "group@domain.com"
+        assert dto.groups[0].email == "group@domain.com"
+        assert dto.groups[1].email == "admin@domain.com"
+        assert dto.licenses[0].sku_id == "101"
+        assert dto.licenses[1].sku_name == "Workspace"
+        assert json.loads(dto.raw_output) == sample
+
+    @pytest.mark.parametrize("data, field", [
+        ("invalid", "JSON object"),
+        ({"name": 123}, "name"),
+        ({"groups": [123]}, r"groups\[0\]"),
+        ({"licenses": [False]}, r"licenses/ licensed\[0\]"),
+    ])
+    def test_invalid_shapes_identify_the_field(self, data, field):
+        with pytest.raises(ValueError, match=field):
+            parse_user_json(data)
 
     def test_parse_user_json_structured_languages(self):
         languages = [
@@ -71,6 +135,23 @@ class TestParseUserJson:
 class TestParseGroups:
     """Tests for _parse_groups helper."""
 
+    @pytest.mark.parametrize("groups", [
+        "group@domain.com", ["group@domain.com"],
+        {"email": "group@domain.com"},
+    ])
+    def test_parse_group_collection_variants(self, groups):
+        result = _parse_groups({"groups": groups})
+        assert len(result) == 1
+        assert result[0].email == "group@domain.com"
+
+    def test_null_groups(self):
+        assert _parse_groups({"groups": None}) == []
+
+    def test_group_name_without_email(self):
+        result = _parse_groups({"groups": ["Administrators"]})
+        assert result[0].name == "Administrators"
+        assert result[0].email is None
+
     def test_parse_groups_empty(self):
         result = _parse_groups({})
         assert result == []
@@ -84,6 +165,13 @@ class TestParseGroups:
 
 class TestParseLicenses:
     """Tests for _parse_licenses helper."""
+
+    @pytest.mark.parametrize("key", ["licenses", "licensed"])
+    @pytest.mark.parametrize("licenses", ["101", ["101"], {"skuId": "101"}])
+    def test_parse_license_collection_variants(self, key, licenses):
+        result = _parse_licenses({key: licenses})
+        assert len(result) == 1
+        assert result[0].sku_id == "101"
 
     def test_parse_licenses_empty(self):
         result = _parse_licenses({})

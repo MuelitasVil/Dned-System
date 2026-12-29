@@ -76,7 +76,14 @@ def _append_operation_result(
 
 def _parse_groups(data: Dict[str, Any]) -> List[GamUserGroup]:
     groups: List[GamUserGroup] = []
-    for group in data.get(GamAttributeEnum.GROUPS.value, []):
+    for group in _collection_items(
+        data.get(GamAttributeEnum.GROUPS.value), "groups"
+    ):
+        if isinstance(group, str):
+            groups.append(GamUserGroup(
+                name=group, email=group if "@" in group else None
+            ))
+            continue
         name = _resolve_group_name(group)
         email = _resolve_group_email(group)
         groups.append(GamUserGroup(name=name, email=email))
@@ -85,15 +92,35 @@ def _parse_groups(data: Dict[str, Any]) -> List[GamUserGroup]:
 
 def _parse_licenses(data: Dict[str, Any]) -> List[GamUserLicense]:
     licenses: List[GamUserLicense] = []
-    for licence in (
+    for licence in _collection_items(
         data.get(GamAttributeEnum.LICENSES.value, [])
         or data.get(GamAttributeEnum.LICENSED.value, [])
-        or []
+        or [],
+        "licenses/ licensed",
     ):
+        if isinstance(licence, str):
+            licenses.append(GamUserLicense(sku_id=licence))
+            continue
         sku_id = _resolve_license_sku_id(licence)
         sku_name = _resolve_license_sku_name(licence)
         licenses.append(GamUserLicense(sku_id=sku_id, sku_name=sku_name))
     return licenses
+
+
+def _collection_items(value: Any, field: str) -> List[Any]:
+    """Accept object/string entries without iterating a string character by character."""
+    if value is None:
+        return []
+    if isinstance(value, (str, dict)):
+        value = [value]
+    if not isinstance(value, list):
+        raise ValueError(f"Invalid GAM field '{field}': expected a list, object or string")
+    for index, item in enumerate(value):
+        if not isinstance(item, (str, dict)):
+            raise ValueError(
+                f"Invalid GAM field '{field}[{index}]': expected an object or string"
+            )
+    return value
 
 
 def _resolve_group_name(group: Dict[str, Any]) -> Any:
@@ -214,18 +241,27 @@ def _load_user_json(email: str) -> Dict[str, Any]:
 
 
 def parse_user_json(data: Dict[str, Any]) -> GamUserDto:
+    if not isinstance(data, dict):
+        raise ValueError("Invalid GAM user response: expected a JSON object")
     username = data.get(GamAttributeEnum.PRIMARY_EMAIL.value) or data.get(
         GamAttributeEnum.USERNAME.value
     )
+    name = data.get(GamAttributeEnum.NAME.value)
+    if isinstance(name, str):
+        name = {GamAttributeEnum.FULL_NAME.value: name}
+    elif name is None:
+        name = {}
+    elif not isinstance(name, dict):
+        raise ValueError("Invalid GAM field 'name': expected an object or string")
 
     settings = GamUserSettings(
-        first_name=data.get(GamAttributeEnum.NAME.value, {}).get(
+        first_name=name.get(
             GamAttributeEnum.GIVEN_NAME.value
         ),
-        last_name=data.get(GamAttributeEnum.NAME.value, {}).get(
+        last_name=name.get(
             GamAttributeEnum.FAMILY_NAME.value
         ),
-        full_name=data.get(GamAttributeEnum.NAME.value, {}).get(
+        full_name=name.get(
             GamAttributeEnum.FULL_NAME.value
         ),
         languages=data.get(GamAttributeEnum.LANGUAGES.value),

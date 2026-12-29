@@ -3,7 +3,9 @@
 from urllib.parse import quote
 
 from fastapi import Request
-from fastapi.responses import Response
+from app.domain.dtos.gam.operation_dto import (
+    GamExportResponse,
+)
 
 from app.clients.gam.base_client import GamBaseClient
 
@@ -16,11 +18,12 @@ class GamExportClient:
         cod_headquarters: str,
         cod_period: str,
         request: Request,
-    ) -> Response:
+    ) -> GamExportResponse:
         return await GamBaseClient.request(
             "POST",
             "/exports/headquarters/"
             f"{quote(cod_headquarters, safe='')}/"
             f"{quote(cod_period, safe='')}",
             request,
+            response_model=GamExportResponse,
         )

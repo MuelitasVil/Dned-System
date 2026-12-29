@@ -3,7 +3,14 @@
 from urllib.parse import quote
 
 from fastapi import Request
-from fastapi.responses import Response
+from app.domain.dtos.gam.update_units_by_headquarters_dto import (
+    UpdateUnitsByHeadquarters,
+)
+
+from app.domain.dtos.gam.operation_dto import (
+    GamGroupOperationResponse,
+    GamUpdateUnitsResponse,
+)
 
 from app.clients.gam.base_client import GamBaseClient
 
@@ -12,19 +19,21 @@ class GamGroupClient:
     """Proxy the GAM group controller through the organizational service."""
 
     @staticmethod
-    async def create_group(group_email: str, request: Request) -> Response:
+    async def create_group(group_email: str, request: Request) -> GamGroupOperationResponse:
         return await GamBaseClient.request(
             "POST",
             f"/gam-group/create-group/{quote(group_email, safe='')}",
             request,
+            response_model=GamGroupOperationResponse,
         )
 
     @staticmethod
-    async def delete_group(group_email: str, request: Request) -> Response:
+    async def delete_group(group_email: str, request: Request) -> GamGroupOperationResponse:
         return await GamBaseClient.request(
             "DELETE",
             f"/gam-group/delete-group/{quote(group_email, safe='')}",
             request,
+            response_model=GamGroupOperationResponse,
         )
 
     @staticmethod
@@ -33,11 +42,12 @@ class GamGroupClient:
         group_email: str,
         role: str,
         request: Request,
-    ) -> Response:
+    ) -> GamGroupOperationResponse:
         return await GamBaseClient.request(
             "POST",
             "/gam-group/add-user-member-to-group/",
             request,
+            response_model=GamGroupOperationResponse,
             params={
                 "user_email": user_email,
                 "group_email": group_email,
@@ -51,11 +61,12 @@ class GamGroupClient:
         group_email: str,
         role: str,
         request: Request,
-    ) -> Response:
+    ) -> GamGroupOperationResponse:
         return await GamBaseClient.request(
             "POST",
             "/gam-group/add-user-owner-to-group/",
             request,
+            response_model=GamGroupOperationResponse,
             params={
                 "user_email": user_email,
                 "group_email": group_email,
@@ -65,12 +76,15 @@ class GamGroupClient:
 
     @staticmethod
     async def update_units_by_headquarters(
-        payload: dict,
+        payload: UpdateUnitsByHeadquarters,
         request: Request,
-    ) -> Response:
+    ) -> GamUpdateUnitsResponse:
         return await GamBaseClient.request(
             "POST",
             "/gam-group/update-all-units-by-headquarters",
             request,
-            json=payload,
+            response_model=GamUpdateUnitsResponse,
+            json=payload.model_dump(
+                mode="json", exclude_none=True, exclude_unset=True
+            ),
         )

@@ -1,31 +1,37 @@
 """Public organizational API routes for GAM user operations."""
 
-from typing import Any
-
 from fastapi import APIRouter, Body, Request
-from fastapi.responses import Response
+from app.domain.dtos.gam import (
+    GamUserDto,
+    GamUserGroupsUpdateDto,
+    GamUserLicensesUpdateDto,
+    GamUserOuUpdateDto,
+    GamUserQuotaDto,
+    GamUserSuspendDto,
+    GamUserUpdateDto,
+)
 
 from app.clients.gam.gam_user_client import GamUserClient
 
 router = APIRouter(prefix="/gam/users", tags=["GAM Users"])
 
 
-@router.get("/{email}", response_model=None)
+@router.get("/{email}", response_model=GamUserDto)
 async def get_gam_user(
     email: str,
     request: Request,
     quick: bool = False,
-) -> Response:
+) -> GamUserDto:
     return await GamUserClient.get_user(email, request, quick=quick)
 
 
-@router.patch("/{email}", response_model=None)
+@router.patch("/{email}", response_model=GamUserDto)
 async def patch_gam_user(
     email: str,
     request: Request,
-    payload: dict[str, Any] = Body(...),
+    payload: GamUserUpdateDto = Body(...),
     preview: bool = False,
-) -> Response:
+) -> GamUserDto:
     return await GamUserClient.update_user(
         email,
         payload,
@@ -34,13 +40,13 @@ async def patch_gam_user(
     )
 
 
-@router.patch("/{email}/ou", response_model=None)
+@router.patch("/{email}/ou", response_model=GamUserDto)
 async def patch_gam_user_ou(
     email: str,
     request: Request,
-    payload: dict[str, Any] = Body(...),
+    payload: GamUserOuUpdateDto = Body(...),
     preview: bool = False,
-) -> Response:
+) -> GamUserDto:
     return await GamUserClient.update_user_ou(
         email,
         payload,
@@ -49,42 +55,42 @@ async def patch_gam_user_ou(
     )
 
 
-@router.patch("/{email}/groups", response_model=None)
+@router.patch("/{email}/groups", response_model=GamUserDto)
 async def patch_gam_user_groups(
     email: str,
     request: Request,
-    payload: dict[str, Any] = Body(...),
-) -> Response:
+    payload: GamUserGroupsUpdateDto = Body(...),
+) -> GamUserDto:
     return await GamUserClient.update_user_groups(email, payload, request)
 
 
-@router.post("/{email}/licenses", response_model=None)
+@router.post("/{email}/licenses", response_model=GamUserDto)
 async def post_gam_user_licenses(
     email: str,
     request: Request,
-    payload: dict[str, Any] = Body(...),
-) -> Response:
+    payload: GamUserLicensesUpdateDto = Body(...),
+) -> GamUserDto:
     return await GamUserClient.update_user_licenses(email, payload, request)
 
 
-@router.post("/{email}/quota", response_model=None)
-async def post_gam_user_quota(email: str, request: Request) -> Response:
+@router.post("/{email}/quota", response_model=GamUserQuotaDto)
+async def post_gam_user_quota(email: str, request: Request) -> GamUserQuotaDto:
     return await GamUserClient.get_user_quota(email, request)
 
 
-@router.post("/{email}/suspend", response_model=None)
+@router.post("/{email}/suspend", response_model=GamUserDto)
 async def post_gam_user_suspend(
     email: str,
     request: Request,
-    payload: dict[str, Any] = Body(...),
-) -> Response:
+    payload: GamUserSuspendDto = Body(...),
+) -> GamUserDto:
     return await GamUserClient.suspend_user(email, payload, request)
 
 
-@router.post("/{email}/activate", response_model=None)
+@router.post("/{email}/activate", response_model=GamUserDto)
 async def post_gam_user_activate(
     email: str,
     request: Request,
-    payload: dict[str, Any] = Body(default_factory=dict),
-) -> Response:
+    payload: GamUserSuspendDto = Body(default_factory=GamUserSuspendDto),
+) -> GamUserDto:
     return await GamUserClient.activate_user(email, payload, request)

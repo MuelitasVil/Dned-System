@@ -8,7 +8,7 @@ class GamUserSettings(BaseModel):
     first_name: Optional[str] = None
     last_name: Optional[str] = None
     full_name: Optional[str] = None
-    languages: Optional[str] = None
+    languages: Optional[str | list[dict[str, str]]] = None
     is_super_admin: Optional[bool] = None
     is_delegated_admin: Optional[bool] = None
     two_step_enrolled: Optional[bool] = None

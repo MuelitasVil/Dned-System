@@ -12,6 +12,17 @@ from app.domain.dtos.gam import GamUserUpdateDto
 class TestParseUserJson:
     """Tests for parse_user_json function."""
 
+    def test_parse_user_json_structured_languages(self):
+        languages = [
+            {"languageCode": "es", "preference": "preferred"},
+            {"customLanguage": "Example"},
+        ]
+        dto = parse_user_json({
+            "primaryEmail": "user@domain.com", "languages": languages
+        })
+        assert dto.settings.languages == languages
+        assert dto.model_dump(mode="json")["settings"]["languages"] == languages
+
     def test_parse_user_json_basic(self):
         sample = {
             "primaryEmail": "user@domain.com",

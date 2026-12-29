@@ -1,2 +1,85 @@
+# PyCharm
+.idea
+
 # Environments
 .env
+.venv
+env/
+venv
+ENV/
+env.bak/
+venv.bak/
+
+# FastAPI stuff:
+
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+*.log
+
+# excels
+*.xlsx
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# IPython
+profile_default/
+ipython_config.py
+
+# C extensions
+*.so
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# Testing stuff
+.pytest_cache
+htmlcov
+.coverage
+coverage.html
+report.html
+tests/report.html
+tests/coverage/*
+
+# OS stuff
+.DS_Store
+
+# Project stuff
+postgres-data
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

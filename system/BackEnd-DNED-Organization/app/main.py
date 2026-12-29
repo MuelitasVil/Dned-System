@@ -28,6 +28,7 @@ from .controllers import (
     gam_group_controller,
     gam_job_controller,
     gam_export_controller,
+    test_connection_gam_controller,
 )
 
 from fastapi import FastAPI, Request
@@ -127,6 +128,10 @@ app.include_router(
 )
 app.include_router(
     gam_export_controller.router,
+    dependencies=protected_dependencies,
+)
+app.include_router(
+    test_connection_gam_controller.router,
     dependencies=protected_dependencies,
 )
 

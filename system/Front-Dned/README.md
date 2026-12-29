@@ -1,5 +1,10 @@
 # Organizacional Front
 
+> **Estado del código:** consulta [docs/README.md](docs/README.md) para el alcance
+> implementado, [arquitectura](docs/architecture.md) y
+> [configuración/despliegue](docs/configuration.md). Las propuestas de este README
+> incluyen funciones futuras; el login y la vista de usuarios aún no consumen la API.
+
 Frontend administrativo para el sistema Organizacional.
 
 Este proyecto está pensado como una aplicación interna para consultar usuarios institucionales, aplicar filtros, visualizar información en tablas dinámicas y ejecutar procesos masivos mediante jobs asíncronos gestionados desde el backend Organizacional.

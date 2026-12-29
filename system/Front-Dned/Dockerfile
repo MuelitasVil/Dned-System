@@ -18,9 +18,9 @@ COPY src/ ./src/
 COPY public/ ./public/
 
 # URL publica accesible desde el navegador; se incorpora durante el build.
-# El codigo del frontend debe leer import.meta.env.VITE_API_URL.
-ARG VITE_API_URL
-ENV VITE_API_URL=${VITE_API_URL}
+# Debe coincidir con src/config/env.ts; Vite la incorpora en el bundle.
+ARG VITE_ORGANIZATIONAL_API_URL
+ENV VITE_ORGANIZATIONAL_API_URL=${VITE_ORGANIZATIONAL_API_URL}
 
 # Ejecuta el script existente: tsc -b && vite build.
 RUN npm run build

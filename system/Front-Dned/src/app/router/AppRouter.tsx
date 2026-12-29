@@ -3,6 +3,7 @@ import { PublicLayout } from "../layouts/PublicLayout";
 import { PrivateLayout } from "../layouts/PrivateLayout";
 import { LoginPage } from "../../modules/auth/pages/LoginPage";
 import { UsersPage } from "../../modules/users/UsersPage";
+import { RegisterPage } from "../../modules/auth/pages/RegisterPage";
 
 const router = createBrowserRouter([
   {
@@ -17,6 +18,7 @@ const router = createBrowserRouter([
         path: "login",
         element: <LoginPage />,
       },
+      { path: "register", element: <RegisterPage /> },
     ],
   },
   {

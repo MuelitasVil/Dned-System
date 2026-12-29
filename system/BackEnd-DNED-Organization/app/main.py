@@ -32,9 +32,17 @@ from .controllers import (
 )
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from app.utils.validate_token import get_current_user
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 protected_dependencies = [Depends(get_current_user)]
 

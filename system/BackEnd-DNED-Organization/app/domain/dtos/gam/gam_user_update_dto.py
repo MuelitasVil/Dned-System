@@ -14,7 +14,7 @@ class GamUserUpdateDto(BaseModel):
     archived: Optional[bool] = None
     change_password_at_next_login: Optional[bool] = None
     include_in_global_address_list: Optional[bool] = None
-    languages: Optional[str] = None
+    languages: Optional[str | list[dict[str, str]]] = None
     name: Optional[Dict[str, Any]] = None
 
     model_config = ConfigDict(extra="allow")

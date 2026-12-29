@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.domain.dtos.gam.gam_user_group_dto import GamUserGroup
 from app.domain.dtos.gam.gam_user_license_dto import GamUserLicense
@@ -14,5 +14,4 @@ class GamUserDto(BaseModel):
     licenses: List[GamUserLicense] = []
     raw_output: Optional[str] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

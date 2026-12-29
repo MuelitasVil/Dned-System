@@ -30,6 +30,9 @@ def gateway(monkeypatch):
     for kind in ("user", "group", "job", "export"):
         module = importlib.import_module(f"app.controllers.gam_{kind}_controller")
         app.include_router(module.router)
+    app.include_router(importlib.import_module(
+        "app.controllers.test_connection_gam_controller"
+    ).router)
 
     calls = []
     reply = {"status": 200, "body": {"username": "user@example.com"}}
@@ -79,6 +82,22 @@ def test_invalid_input_rejected_before_calling_gam(gateway):
     client, _, calls = gateway
     response = client.post("/gam/jobs/", json={"params": {}})
     assert response.status_code == 422
+    assert calls == []
+
+
+def test_connection_diagnostic_contract(gateway):
+    client, reply, calls = gateway
+    reply["body"] = {"detail": "GAM connection successful", "output": True}
+    response = client.get("/gam/test-connection", headers={"Authorization": "Bearer test"})
+    assert response.status_code == 200
+    assert response.json() == reply["body"]
+    assert calls[0].url.path == "/test-clients/gam-connection"
+    assert calls[0].headers["authorization"] == "Bearer test"
+
+
+def test_ou_requires_org_unit(gateway):
+    client, _, calls = gateway
+    assert client.patch("/gam/users/user/ou", json={}).status_code == 422
     assert calls == []
 
 

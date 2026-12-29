@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, ConfigDict, HttpUrl
 
 
 class GamUserSettings(BaseModel):
@@ -28,5 +28,4 @@ class GamUserSettings(BaseModel):
     recovery_email: Optional[str] = None
     photo_url: Optional[HttpUrl] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

@@ -3,7 +3,7 @@ from app.utils.app_logger import AppLogger
 from app.clients.gam.gam_client import GamClient
 from app.domain.enums.gam_command_enum import GamCommandEnum
 
-from app.domain.dtos.gam import GamUserDto
+from app.domain.dtos.gam import GamUserDto, GamUserQuotaDto
 
 from app.service.gam.utils.gam_user_utils import (
     info_user,
@@ -100,7 +100,7 @@ class GamUserService:
         return bool(result)
 
     @staticmethod
-    def get_user_quota(email: str) -> Dict[str, Any]:
+    def get_user_quota(email: str) -> GamUserQuotaDto:
         """Wrapper to module-level get_drive_quota"""
         return get_drive_quota(email)
 

@@ -14,7 +14,7 @@ logger = AppLogger("ExportEmailListsService")
 async def generate_for_headquarters(
         cod_headquarters: str,
         cod_period: str,
-) -> None:
+) -> tuple[List[EmailDTO], dict[str, List[EmailDTO]], dict[str, List[EmailDTO]]]:
 
     logger.info(f"Starting : {cod_headquarters}, period: {cod_period}")
 
@@ -27,7 +27,8 @@ async def generate_for_headquarters(
         f"emails for headquarters {cod_headquarters}"
         )
 
-    school_dict = {}
+    school_dict: dict[str, List[EmailDTO]] = {}
+    unit_dict: dict[str, List[EmailDTO]] = {}
     for headquarters_email in headquarters_emails:
         school_emails = await get_schools_emails(
             headquarters_email.email, cod_period
@@ -40,7 +41,6 @@ async def generate_for_headquarters(
         )
 
         # 3. Para cada escuela, obtener los correos de las unidades
-        unit_dict = {}
         for school_email in school_emails:
             unit_emails = await get_units_emails(
                 school_email.email, cod_period

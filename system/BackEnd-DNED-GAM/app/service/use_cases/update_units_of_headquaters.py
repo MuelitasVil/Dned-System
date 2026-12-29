@@ -35,7 +35,7 @@ logger = AppLogger(__file__, "update_unis_of_headquaters.log")
 semaphore = asyncio.Semaphore(20)
 
 
-async def update_units_of_headquarters(name: str, period: str) -> None:
+async def update_units_of_headquarters(name: str, period: str) -> dict[str, str | int]:
     headquarters: List[HeadquartersDTO] = await (
         HqClient.fetch_headquarters_by_name(name)
     )

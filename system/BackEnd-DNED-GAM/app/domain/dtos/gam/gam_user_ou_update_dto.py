@@ -1,12 +1,10 @@
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class GamUserOuUpdateDto(BaseModel):
-    org_unit: Optional[str] = None
+    org_unit: str
     immutableous: Optional[str] = None
 
-    class Config:
-        orm_mode = True
-        extra = "allow"
+    model_config = ConfigDict(from_attributes=True, extra="allow")

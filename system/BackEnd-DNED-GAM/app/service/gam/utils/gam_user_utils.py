@@ -353,8 +353,8 @@ def move_user_ou(
 
 def update_user_groups(
     email: str,
-    add: List[str] = None,
-    remove: List[str] = None,
+    add: Optional[List[str]] = None,
+    remove: Optional[List[str]] = None,
     role: Optional[str] = None,
 ) -> GamUserDto:
     # add: list of group emails to add; remove: list to remove
@@ -401,7 +401,7 @@ def update_user_groups(
 
 
 def manage_licenses(
-    email: str, add: List[str] = None, remove: List[str] = None
+    email: str, add: Optional[List[str]] = None, remove: Optional[List[str]] = None
 ) -> GamUserDto:
     results = {"added": [], "removed": []}
     if add:
@@ -443,7 +443,7 @@ def manage_licenses(
     return parse_user_json(_load_user_json(email))
 
 
-def get_drive_quota(email: str) -> Dict[str, Any]:
+def get_drive_quota(email: str) -> GamUserQuotaDto:
     # GAM has commands related to Drive activity. Here we use info user.
     data = _run_gam_json_command(_build_user_info_command(email))
     # attempt to extract drive usage info if present

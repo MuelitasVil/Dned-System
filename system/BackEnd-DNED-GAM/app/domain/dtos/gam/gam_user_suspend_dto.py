@@ -1,11 +1,9 @@
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class GamUserSuspendDto(BaseModel):
     suspend: Optional[bool] = None
 
-    class Config:
-        orm_mode = True
-        extra = "allow"
+    model_config = ConfigDict(from_attributes=True, extra="allow")

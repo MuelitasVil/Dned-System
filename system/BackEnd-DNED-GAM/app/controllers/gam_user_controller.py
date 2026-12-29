@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 @router.get("/{email}", response_model=GamUserDto)
-async def get_gam_user(email: str, quick: bool = Query(False)):
+def get_gam_user(email: str, quick: bool = Query(False)):
     try:
         dto = GamService.info_user(email, quick=quick)
         return dto
@@ -28,7 +28,7 @@ async def get_gam_user(email: str, quick: bool = Query(False)):
 
 
 @router.patch("/{email}", response_model=GamUserDto)
-async def patch_gam_user(
+def patch_gam_user(
     email: str,
     payload: GamUserUpdateDto = Body(...),
     preview: bool = Query(False)
@@ -45,7 +45,7 @@ async def patch_gam_user(
 
 
 @router.patch("/{email}/ou", response_model=GamUserDto)
-async def patch_gam_user_ou(
+def patch_gam_user_ou(
     email: str,
     payload: GamUserOuUpdateDto = Body(...),
     preview: bool = Query(False)
@@ -63,7 +63,7 @@ async def patch_gam_user_ou(
 
 
 @router.patch("/{email}/groups", response_model=GamUserDto)
-async def patch_gam_user_groups(
+def patch_gam_user_groups(
     email: str,
     payload: GamUserGroupsUpdateDto = Body(...)
 ):
@@ -80,7 +80,7 @@ async def patch_gam_user_groups(
 
 
 @router.post("/{email}/licenses", response_model=GamUserDto)
-async def post_gam_user_licenses(
+def post_gam_user_licenses(
     email: str,
     payload: GamUserLicensesUpdateDto = Body(...)
 ):
@@ -96,7 +96,7 @@ async def post_gam_user_licenses(
 
 
 @router.post("/{email}/quota", response_model=GamUserQuotaDto)
-async def post_gam_user_quota(email: str):
+def post_gam_user_quota(email: str):
     try:
         result = GamService.get_drive_quota(email)
         return result
@@ -105,7 +105,7 @@ async def post_gam_user_quota(email: str):
 
 
 @router.post("/{email}/suspend", response_model=GamUserDto)
-async def post_gam_user_suspend(
+def post_gam_user_suspend(
     email: str,
     payload: GamUserSuspendDto = Body(...)
 ):
@@ -118,7 +118,7 @@ async def post_gam_user_suspend(
 
 
 @router.post("/{email}/activate", response_model=GamUserDto)
-async def post_gam_user_activate(
+def post_gam_user_activate(
     email: str,
     payload: GamUserSuspendDto = Body(default_factory=GamUserSuspendDto)
 ):

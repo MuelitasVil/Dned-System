@@ -1,12 +1,10 @@
 from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class GamUserLicensesUpdateDto(BaseModel):
     add: Optional[List[str]] = None
     remove: Optional[List[str]] = None
 
-    class Config:
-        orm_mode = True
-        extra = "allow"
+    model_config = ConfigDict(from_attributes=True, extra="allow")

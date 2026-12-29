@@ -12,9 +12,9 @@ async def test_organization_ms():
 
 
 @router.get("/gam-connection")
-async def test_gam_connection():
+def test_gam_connection():
     try:
-        result = await GamClient.test_connection()
+        result = GamClient.test_connection()
         return {"detail": "GAM connection successful", "output": result}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

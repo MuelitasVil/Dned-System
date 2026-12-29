@@ -11,7 +11,7 @@ router = APIRouter(prefix="/gam-group", tags=["GAM-Group"])
 
 
 @router.post("/create-group/{group_email}")
-async def create_gam_group(group_email: str):
+def create_gam_group(group_email: str):
     try:
         result = GamGroupService.create_group(group_email)
         return {
@@ -23,7 +23,7 @@ async def create_gam_group(group_email: str):
 
 
 @router.delete("/delete-group/{group_email}")
-async def delete_gam_group(group_email: str):
+def delete_gam_group(group_email: str):
     try:
         result = GamGroupService.delete_group(group_email)
         return {
@@ -35,7 +35,7 @@ async def delete_gam_group(group_email: str):
 
 
 @router.post("/add-user-member-to-group/")
-async def add_user_to_gam_group(
+def add_user_to_gam_group(
     user_email: str, group_email: str, role: str
 ):
     try:
@@ -53,12 +53,12 @@ async def add_user_to_gam_group(
 
 
 @router.post("/add-user-owner-to-group/")
-async def add_owner_to_gam_group(
+def add_owner_to_gam_group(
     user_email: str, group_email: str, role: str
 ):
     try:
         result = GamGroupService.add_user_owener_to_group(
-            user_email, group_email, role
+            user_email, group_email
         )
         return {
             "detail": "Add owner {} to group {} attempted".format(

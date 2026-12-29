@@ -239,6 +239,11 @@ class TestMergeUserJson:
 class TestNormalizeUpdatePayload:
     """Tests for DTO normalization before merge."""
 
+    def test_update_accepts_structured_languages(self):
+        languages = [{"languageCode": "es", "preference": "preferred"}]
+        payload = GamUserUpdateDto(languages=languages)
+        assert _normalize_update_payload(payload) == {"languages": languages}
+
     def test_normalize_update_payload_excludes_nulls(self):
         payload = GamUserUpdateDto(
             firstname="Ana",
